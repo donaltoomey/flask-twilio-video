@@ -151,7 +151,7 @@ function disconnect() {
     updateParticipantCount();
 };
 
-function shareScreenHandler() {
+function shareScreenHandler(event) {
     event.preventDefault();
     if (!screenTrack) {
         navigator.mediaDevices.getDisplayMedia().then(stream => {
@@ -245,7 +245,7 @@ function addMessageToChat(user, message) {
     chatScroll.scrollTop = chatScroll.scrollHeight;
 }
 
-function toggleChatHandler() {
+function toggleChatHandler(event) {
     event.preventDefault();
     if (root.classList.contains('withChat')) {
         root.classList.remove('withChat');
