@@ -17,12 +17,12 @@ app = Flask(__name__)
 
 
 def get_chatroom(name):
-    for conversation in twilio_client.conversations.conversations.stream():
+    for conversation in twilio_client.conversations.v1.conversations.stream():
         if conversation.friendly_name == name:
             return conversation
 
     # a conversation with the given name does not exist ==> create a new one
-    return twilio_client.conversations.conversations.create(
+    return twilio_client.conversations.v1.conversations.create(
         friendly_name=name)
 
 
@@ -50,7 +50,7 @@ def login():
     token.add_grant(VideoGrant(room='My Room'))
     token.add_grant(ChatGrant(service_sid=conversation.chat_service_sid))
 
-    return {'token': token.to_jwt().decode(),
+    return {'token': token.to_jwt(),
             'conversation_sid': conversation.sid}
 
 
