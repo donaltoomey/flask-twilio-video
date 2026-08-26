@@ -151,7 +151,7 @@ function disconnect() {
     updateParticipantCount();
 };
 
-function shareScreenHandler() {
+function shareScreenHandler(event) {
     event.preventDefault();
     if (!screenTrack) {
         navigator.mediaDevices.getDisplayMedia().then(stream => {
@@ -210,23 +210,33 @@ function zoomTrack(trackElement) {
 };
 
 function connectChat(token, conversationSid) {
-    return Twilio.Conversations.Client.create(token).then(_chat => {
-        chat = _chat;
-        return chat.getConversationBySid(conversationSid).then((_conv) => {
-            conv = _conv;
-            conv.on('messageAdded', (message) => {
-                addMessageToChat(message.author, message.body);
-            });
-            return conv.getMessages().then((messages) => {
-                chatContent.innerHTML = '';
-                for (let i = 0; i < messages.items.length; i++) {
-                    addMessageToChat(messages.items[i].author, messages.items[i].body);
-                }
-                toggleChat.disabled = false;
+    // The Conversations SDK v2 client is created with the constructor and
+    // becomes usable once it emits the 'initialized' event.
+    chat = new Twilio.Conversations.Client(token);
+    return new Promise((resolve, reject) => {
+        chat.on('initFailed', ({ error }) => {
+            console.log(error);
+            reject();
+        });
+        chat.on('initialized', () => {
+            chat.getConversationBySid(conversationSid).then((_conv) => {
+                conv = _conv;
+                conv.on('messageAdded', (message) => {
+                    addMessageToChat(message.author, message.body);
+                });
+                return conv.getMessages().then((messages) => {
+                    chatContent.innerHTML = '';
+                    for (let i = 0; i < messages.items.length; i++) {
+                        addMessageToChat(messages.items[i].author, messages.items[i].body);
+                    }
+                    toggleChat.disabled = false;
+                    resolve();
+                });
+            }).catch(e => {
+                console.log(e);
+                reject();
             });
         });
-    }).catch(e => {
-        console.log(e);
     });
 };
 
@@ -235,7 +245,7 @@ function addMessageToChat(user, message) {
     chatScroll.scrollTop = chatScroll.scrollHeight;
 }
 
-function toggleChatHandler() {
+function toggleChatHandler(event) {
     event.preventDefault();
     if (root.classList.contains('withChat')) {
         root.classList.remove('withChat');
